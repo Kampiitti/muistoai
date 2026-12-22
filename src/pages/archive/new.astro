@@ -1,0 +1,205 @@
+---
+import Base from '../../layouts/Base.astro'
+const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY
+---
+
+<Base title="Leave a memory · muisto.ai" privatePage>
+  <section class="inner">
+    <div class="wrap">
+      <div class="tag">ARCHIVE / NEW</div>
+      <h1>Leave a memory.</h1>
+      <p class="lede">
+        One moment you would not want the future to forget. Leave out contact details and anything that
+        might identify someone else.
+      </p>
+      <noscript>Enable JavaScript to create a private receipt.</noscript>
+      <form class="panel" id="donate" method="post">
+        <label>
+          Memory
+          <textarea
+            rows="6"
+            name="body"
+            required
+            minlength="10"
+            maxlength="3000"
+            placeholder="I remember…"
+          ></textarea>
+        </label>
+        <label>
+          Name or pseudonym (optional)
+          <input name="name" maxlength="40" placeholder="Anonymous" />
+        </label>
+        <label>
+          Remembered year (optional)
+          <input name="year" inputmode="numeric" pattern="[0-9]{4}" placeholder="1987" />
+        </label>
+        <label>
+          <input name="consent" type="checkbox" required />I wrote this memory and agree to public
+          display with the credit shown after human review.
+        </label>
+        <label>
+          <input name="ai" type="checkbox" />
+          Optional. Muisto may include this memory in machine-readable collections and AI exports.
+        </label>
+        <input name="website" class="hp" aria-hidden="true" tabindex="-1" autocomplete="off" />
+        <small>
+          Readers can copy public memories. Withdrawal removes our live text immediately. Backups expire
+          within 30 days.{' '}
+          <a href="/privacy/" target="_blank" rel="noopener">
+            Privacy and retention
+          </a>
+        </small>
+        <div class="actions">
+          <button id="review" class="btn primary" disabled>
+            PREVIEW MEMORY
+          </button>
+        </div>
+      </form>
+      <div id="preview" hidden class="panel">
+        <div class="tag">PUBLIC PREVIEW</div>
+        <p class="memory" id="copy"></p>
+        <small id="credit"></small>
+        <button class="btn" id="edit" type="button">
+          EDIT
+        </button>
+      </div>
+      <div class="panel" id="ticket" hidden>
+        <div class="tag">PRIVATE RECEIPT</div>
+        <h2 id="heading">Save your code first.</h2>
+        <p>
+          Anyone with this code can withdraw the memory. Keep it private. After a connection failure,
+          check the code before starting again.
+        </p>
+        <pre id="code"></pre>
+        <div class="actions">
+          <button class="btn" id="clip">
+            COPY CODE
+          </button>
+          <button class="btn" id="save">
+            DOWNLOAD
+          </button>
+        </div>
+        <output id="saved"></output>
+        <div id="confirm">
+          <label>
+            <input type="checkbox" id="kept" />I saved my receipt.
+          </label>
+          {siteKey && <div class="cf-turnstile" data-sitekey={siteKey}></div>}
+          <button class="btn primary" disabled id="commit">
+            DONATE TO THE ARCHIVE
+          </button>
+        </div>
+        <p>
+          <a href="/archive/manage/">Check status or withdraw</a>
+        </p>
+      </div>
+      <output id="notice" aria-live="polite"></output>
+    </div>
+  </section>
+  {siteKey && (
+    <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+  )}
+</Base>
+<script>
+  import { send } from '../../lib/forms'
+  const el = (id: string) => document.getElementById(id)!
+  const form = el('donate') as HTMLFormElement,
+    kept = el('kept') as HTMLInputElement
+  const commit = el('commit') as HTMLButtonElement,
+    notice = el('notice')
+  let code = '',
+    payload: Record<string, unknown> = {}
+  if (window.crypto?.subtle) {
+    const alphabet = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ'
+    code =
+      'MUISTO-' +
+      Array.from(crypto.getRandomValues(new Uint8Array(30)), (b) => alphabet[b % 32])
+        .join('')
+        .match(/.{5}/g)!
+        .join('-')
+    el('review').removeAttribute('disabled')
+  } else notice.textContent = 'A secure browser connection is required.'
+  form.onsubmit = async (e) => {
+    e.preventDefault()
+    const data = new FormData(form)
+    const body = String(data.get('body')).trim(),
+      name = String(data.get('name')).trim(),
+      year = String(data.get('year')).trim()
+    if (
+      Array.from(body).length < 10 ||
+      (year && (+year < 1900 || +year > new Date().getUTCFullYear()))
+    ) {
+      notice.textContent = 'Enter at least 10 characters and a valid year from 1900 onward.'
+      return
+    }
+    const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(code))
+    payload = {
+      name,
+      year,
+      body,
+      website: data.get('website'),
+      ai: data.has('ai'),
+      consent: data.has('consent'),
+      digest: Array.from(new Uint8Array(hash), (n) => n.toString(16).padStart(2, '0')).join(''),
+    }
+    el('code').textContent = code
+    el('copy').textContent = body
+    el('credit').textContent = (year || 'Unknown year') + ' · ' + (name || 'Anonymous')
+    kept.checked = false
+    commit.disabled = true
+    notice.textContent = ''
+    el('saved').textContent = ''
+    form.hidden = true
+    el('preview').hidden = el('ticket').hidden = false
+    el('preview').scrollIntoView()
+  }
+  el('edit').onclick = () => {
+    form.hidden = false
+    el('preview').hidden = el('ticket').hidden = true
+    form.scrollIntoView()
+  }
+  kept.onchange = () => (commit.disabled = !kept.checked)
+  el('clip').onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(code)
+      el('saved').textContent = 'Copied.'
+    } catch {
+      el('saved').textContent = 'Select the code manually or download it.'
+    }
+  }
+  el('save').onclick = () => {
+    const link = document.createElement('a')
+    link.href = URL.createObjectURL(
+      new Blob(
+        [
+          'Private Muisto receipt\n' +
+            code +
+            '\nhttps://muisto.ai/archive/manage/\nKeep this code private.',
+        ],
+        { type: 'text/plain' },
+      ),
+    )
+    link.download = 'muisto-' + code.slice(-5) + '.txt'
+    link.click()
+    setTimeout(() => URL.revokeObjectURL(link.href), 1000)
+  }
+  commit.onclick = async () => {
+    if (!kept.checked) return
+    commit.disabled = kept.disabled = true
+    el('edit').hidden = true
+    notice.textContent = 'Sending…'
+    try {
+      const token = document.querySelector<HTMLInputElement>('[name=cf-turnstile-response]')?.value
+      const res = await send('memories', { ...payload, 'cf-turnstile-response': token })
+      el('confirm').hidden = true
+      el('heading').textContent = 'Memory received.'
+      notice.textContent = res.duplicate
+        ? 'Already received. Your original receipt still works.'
+        : 'Waiting for human review.'
+    } catch (err) {
+      notice.textContent = (err as Error).message + ' Keep your code. Retry here or check status.'
+      kept.disabled = commit.disabled = false
+      ;(window as any).turnstile?.reset?.()
+    }
+  }
+</script>

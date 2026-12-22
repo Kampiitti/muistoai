@@ -1,0 +1,55 @@
+---
+export const prerender = false
+import Base from '../../../layouts/Base.astro'
+import { database, envOf, headers, result } from '../../../lib/server'
+let m: any,
+  failed = false
+try {
+  m = result(
+    await database(envOf(Astro.locals))
+      .from('memories')
+      .select('body,public_id,pen_name,remembered_year,published_at')
+      .eq('public_id', Astro.params.id!)
+      .maybeSingle(),
+  )
+} catch {
+  failed = true
+}
+Astro.response.status = failed ? 503 : m ? 200 : 404
+Object.entries(headers).forEach(([k, v]) => Astro.response.headers.set(k, v))
+---
+
+<Base title="One memory · muisto.ai" privatePage>
+  <section class="inner">
+    <div class="wrap">
+      <a href="/archive" class="tag">
+        ← ARCHIVE
+      </a>
+      {m ? (
+        <>
+          <h1>{m.remembered_year || 'Unknown year'}.</h1>
+          <article class="panel">
+            <p class="memory">{m.body}</p>
+            <small>
+              — {m.pen_name || 'Anonymous'} · {m.published_at?.slice(0, 10)}
+            </small>
+          </article>
+          <form method="post" class="panel" data-route="report">
+            <input type="hidden" name="public_id" value={m.public_id} />
+            <label>
+              Report a concern
+              <textarea required name="reason" minlength="2" maxlength="500" rows="3"></textarea>
+            </label>
+            <button class="btn">SEND REPORT</button>
+            <output></output>
+          </form>
+        </>
+      ) : (
+        <h1>{failed ? 'Temporarily unavailable.' : 'Memory not found.'}</h1>
+      )}
+    </div>
+  </section>
+</Base>
+<script>
+  import '../../../lib/forms'
+</script>

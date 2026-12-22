@@ -1,0 +1,50 @@
+---
+import '../styles/global.css'
+const {
+  title = 'muisto.ai',
+  description = 'A quiet archive of human memories, ordinary joy and possible futures.',
+  privatePage = false,
+} = Astro.props
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    {privatePage && <meta name="robots" content="noindex,noarchive" />}
+    <link rel="alternate" type="application/rss+xml" href="/rss.xml" title="Field notes" />
+  </head>
+  <body>
+    <header>
+      <div class="wrap">
+        <a class="brand" href="/">
+          muisto.ai
+        </a>
+        <nav>
+          <a href="/">ABOUT</a>
+          <a href="/blog/">BLOG</a>
+          <a href="/archive">ARCHIVE</a>
+          <a href="/contact/">CONTACT</a>
+        </nav>
+      </div>
+    </header>
+    <main>
+      <slot />
+    </main>
+    <footer>
+      <div class="wrap">
+        <a class="brand" href="/">
+          muisto.ai
+        </a>
+        <p>
+          © 2026 muisto.ai · <a href="/privacy/">Privacy</a> · <a href="/rss.xml">RSS</a>
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

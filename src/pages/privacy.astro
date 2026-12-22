@@ -1,0 +1,53 @@
+---
+import Base from '../layouts/Base.astro'
+---
+
+<Base title="Privacy · muisto.ai">
+  <section class="inner">
+    <div class="wrap">
+      <div class="tag">ARCHIVE / PRIVACY</div>
+      <h1>What we keep.</h1>
+      <p>
+        The muisto.ai editor reviews donations, private messages and reports.{' '}
+        <a href="/contact/">Contact the editor</a> for corrections, removal or questions. Never include
+        a receipt in correspondence.
+      </p>
+      <article class="panel">
+        <h2>Sharing a memory</h2>
+        <p>
+          Only approved words, credit, remembered year, publication date and link are public. Anonymous
+          credit cannot hide identifying details in your story. Anyone may copy or quote a published
+          entry.
+        </p>
+        <p>
+          The optional second permission covers Muisto’s future AI and machine-readable exports. It
+          starts off. No bulk export is offered in this release. We cannot recall independent copies.
+        </p>
+        <p>
+          We record your choices, submission time and a digest of your code. Anyone with the code can
+          remove your contribution. Withdrawal erases live text and credit immediately. Minimal records
+          and the digest stay for up to 35 days plus the nightly sweep. An independent removal marker
+          protects against restoration of old copies.
+        </p>
+      </article>
+      <article class="panel">
+        <h2>Retention and service providers</h2>
+        <p>
+          Pending entries expire after 90 days and declined entries after 30. Published and temporarily
+          hidden memories stay until removed. Private contact messages and reports expire after 90 days.
+          Content-free action history expires after one year. Cleanup runs nightly.
+        </p>
+        <p>
+          Cloudflare serves the site and holds removal markers. Supabase stores the archive. Encrypted
+          GitHub backup artifacts expire after 30 days. An optional Resend alert contains a studio link
+          only. Providers may process network information. Short-lived rate limits use a keyed digest of
+          your network address. Optional Turnstile screens donations for spam.
+        </p>
+        <p>
+          Private messages are never published. We use your email to reply. If you lose your code we can
+          review a removal request using the permanent link, but cannot recover a code.
+        </p>
+      </article>
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,28 @@
+name: Encrypted archive backup
+on:
+  schedule:
+    - cron: "23 4 * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    environment: production-backups
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: sudo apt-get update && sudo apt-get install -y age
+      - name: Encrypt snapshot
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          AGE_PUBLIC_KEY: ${{ secrets.AGE_PUBLIC_KEY }}
+        run: bash ops/backup.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: muisto-${{ github.run_id }}-${{ github.run_attempt }}
+          path: muisto-*.dump.age
+          retention-days: 30
+          if-no-files-found: error

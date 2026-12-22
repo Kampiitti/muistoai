@@ -1,0 +1,87 @@
+---
+import Base from '../../layouts/Base.astro'
+---
+
+<Base title="Manage yours · muisto.ai" privatePage>
+  <section class="inner">
+    <div class="wrap">
+      <div class="tag">ARCHIVE / MANAGE</div>
+      <h1>Manage yours.</h1>
+      <form class="panel" method="post">
+        <label>
+          Receipt code
+          <input type="password" name="code" autocomplete="off" placeholder="MUISTO-…" required />
+        </label>
+        <button class="btn primary">CHECK STATUS</button>
+      </form>
+      <output id="status"></output>
+      <div class="panel" hidden id="withdraw">
+        <h2>Withdraw this memory?</h2>
+        <p>This permanently erases the live text and credit. It cannot be undone.</p>
+        <div class="actions">
+          <button class="btn" type="button">
+            WITHDRAW PERMANENTLY
+          </button>
+        </div>
+      </div>
+      <output id="result"></output>
+      <p>
+        Lost the code? <a href="/contact/">Contact the editor</a> with the public link. Never send your
+        receipt.
+      </p>
+    </div>
+  </section>
+</Base>
+<script>
+  import { send } from '../../lib/forms'
+  const form = document.querySelector('form')!,
+    field = form.querySelector('input')!,
+    status = document.querySelector('#status')!,
+    box = document.getElementById('withdraw')!,
+    button = box.querySelector('button')!,
+    out = document.querySelector('#result')!
+  let checked = '',
+    seq = 0
+  function reset() {
+    checked = ''
+    seq++
+    box.hidden = true
+    status.textContent = out.textContent = ''
+  }
+  field.oninput = reset
+  form.onsubmit = async (e) => {
+    e.preventDefault()
+    reset()
+    const code = field.value,
+      tick = seq
+    try {
+      const r = await send('receipt', { code })
+      if (tick !== seq) return
+      status.textContent = 'Status — ' + r.state + '. '
+      if (r.public_id) {
+        const a = document.createElement('a')
+        a.textContent = 'Read memory'
+        a.href = '/archive/m/' + r.public_id + '/'
+        status.append(a)
+      }
+      checked = code
+      box.hidden = r.state === 'removed'
+    } catch (e) {
+      if (tick === seq) status.textContent = (e as Error).message
+    }
+  }
+  button.onclick = async () => {
+    if (!checked || field.value !== checked) return
+    button.disabled = field.disabled = form.querySelector('button')!.disabled = true
+    try {
+      await send('withdraw', { code: checked })
+      reset()
+      form.reset()
+      out.textContent = 'Withdrawn. Your text and credit have been erased from the live archive.'
+    } catch (e) {
+      out.textContent = (e as Error).message
+    } finally {
+      button.disabled = field.disabled = form.querySelector('button')!.disabled = false
+    }
+  }
+</script>

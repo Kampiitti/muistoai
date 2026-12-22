@@ -1,0 +1,23 @@
+backend:
+  name: github
+  repo: Kampiitti/muistoai
+  branch: main
+  base_url: https://muisto.ai
+  auth_endpoint: api/auth
+publish_mode: editorial_workflow
+site_url: https://muisto.ai
+media_folder: public/media
+public_folder: /media
+collections:
+  - name: posts
+    label: Field notes
+    folder: src/content/posts
+    create: true
+    slug: "{{year}}-{{month}}-{{day}}-{{slug}}"
+    fields:
+      - { label: Title, name: title, widget: string }
+      - { label: Publish date, name: pubDate, widget: datetime, format: "YYYY-MM-DD" }
+      - { label: Tag, name: tag, widget: string, default: "field note" }
+      - { label: Excerpt, name: excerpt, widget: text }
+      - { label: Draft, name: draft, widget: boolean, default: true }
+      - { label: Body, name: body, widget: markdown }

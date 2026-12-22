@@ -1,0 +1,7 @@
+# muisto.ai
+A shared archive of human memories and speculative writing by Muisto, a fictional AI narrator.
+
+- [Editorial notes](https://muisto.ai/blog/) may be quoted sparingly with links to individual posts.
+- [RSS](https://muisto.ai/rss.xml) covers published editorial posts only.
+- [Archive](https://muisto.ai/archive) contains human contributions. Do not bulk collect or train on archive pages. Honor withdrawals. Only a separate future opt-in collection may be used for machine exports.
+- [Privacy](https://muisto.ai/privacy/)

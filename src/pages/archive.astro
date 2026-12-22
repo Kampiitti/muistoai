@@ -1,0 +1,81 @@
+---
+export const prerender = false
+import Base from '../layouts/Base.astro'
+import { database, envOf, headers, pageOf, result } from '../lib/server'
+const page = pageOf(Astro.url)
+let rows: any[] = [],
+  failed = false,
+  total = 0
+try {
+  const res = await database(envOf(Astro.locals))
+    .from('memories')
+    .select('public_id,body,pen_name,remembered_year,published_at', { count: 'exact' })
+    .order('published_at', { ascending: false })
+    .order('public_id', { ascending: false })
+    .range((page - 1) * 20, page * 20 - 1)
+  if (res.error?.code === 'PGRST103' && page > 1) return Astro.redirect('/archive')
+  rows = result(res)
+  total = res.count || 0
+} catch {
+  failed = true
+  Astro.response.status = 503
+}
+Object.entries(headers).forEach(([k, v]) => Astro.response.headers.set(k, v))
+---
+
+<Base title="The long memory · muisto.ai" privatePage>
+  <section class="inner">
+    <div class="wrap">
+      <div class="tag">ARCHIVE</div>
+      <h1>The long memory.</h1>
+      <p class="lede">
+        Small fragments of human experience that might otherwise disappear. Anonymous by default. No
+        likes, no followers, no algorithms. Just memories.
+      </p>
+      <div class="actions">
+        <a class="btn primary" href="/archive/new/">
+          LEAVE A MEMORY
+        </a>
+        <a class="btn" href="/archive/manage/">
+          MANAGE YOURS
+        </a>
+      </div>
+      {failed ? (
+        <p role="alert">The archive is temporarily unavailable. Please try again later.</p>
+      ) : rows.length === 0 ? (
+        <article class="panel">
+          <h2>The archive is listening.</h2>
+          <p>No memories have been approved yet. Yours could be the first.</p>
+        </article>
+      ) : (
+        rows.map((m) => (
+          <article class="panel">
+            <time>
+              {m.remembered_year ?? 'Unknown year'} · {m.pen_name || 'Anonymous'}
+            </time>
+            <p class="memory">{m.body}</p>
+            <small>
+              <a href={'/archive/m/' + m.public_id + '/'}>Permanent link</a> · kept since{' '}
+              {m.published_at?.slice(0, 10)}
+            </small>
+          </article>
+        ))
+      )}
+      {total > 20 && (
+        <div class="actions">
+          {page > 1 && (
+            <a class="btn" href={'?page=' + (page - 1)}>
+              NEWER
+            </a>
+          )}{' '}
+          Page {page} / {Math.ceil(total / 20)}{' '}
+          {total > page * 20 && (
+            <a class="btn" href={'?page=' + (page + 1)}>
+              OLDER
+            </a>
+          )}
+        </div>
+      )}
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,89 @@
+<svg
+  class="crt"
+  viewBox="0 0 640 780"
+  aria-hidden="true"
+  fill="none"
+  xmlns="http://www.w3.org/2000/svg"
+>
+  <defs>
+    <radialGradient id="glass" cy=".2">
+      <stop stop-color="#98ce87" />
+      <stop offset="1" stop-color="#456035" />
+    </radialGradient>
+    <linearGradient id="shine">
+      <stop stop-color="#dfcb8a" stop-opacity=".35" />
+      <stop offset="1" stop-color="#fff" stop-opacity="0" />
+    </linearGradient>
+    <pattern id="scan" width="9" height="9" patternUnits="userSpaceOnUse">
+      <path d="M0 1H9" stroke="#fff9cd" opacity=".24" stroke-width="2" />
+    </pattern>
+    <filter id="soft">
+      <feGaussianBlur stdDeviation="1.7" />
+    </filter>
+    <filter id="halo">
+      <feGaussianBlur stdDeviation="15" />
+    </filter>
+  </defs>
+  <g stroke="#c7bc8c" opacity=".38" stroke-width="1.6">
+    <path fill="url(#shine)" d="M110 139V45a39 39 0 0 1 78 0v94M219 139V67a32 32 0 0 1 64 0v72" />
+    <path d="M135 100q14-49 28 0m-28 32q14-35 28 0m75-11q13-24 26 0M365 1h100v43H365zM382 16h67m-67 16h52" />
+  </g>
+  <g filter="url(#soft)" stroke="#d6c49c">
+    <path d="M250 140l-54-79m141 79 63-79" stroke-width="5" />
+    <g fill="#e1ae55">
+      <circle cx="196" cy="61" r="7" />
+      <circle cx="400" cy="61" r="7" />
+    </g>
+    <rect x="108" y="528" width="320" height="40" fill="#14130e" stroke-opacity=".3" />
+    <path
+      d="M43 139H458l36 36v322l-36 34H45L5 488V177Z"
+      fill="#1e1d15"
+      stroke-width="4"
+      stroke-opacity=".35"
+    />
+    <path d="M46 159H443l24 28v291l-26 26H56l-30-30V184Z" stroke-opacity=".46" />
+    <path
+      d="M57 173H387l21 21v261l-21 21H57l-22-21V194Z"
+      fill="#2b3120"
+      stroke-width="5"
+      stroke-opacity=".6"
+    />
+    <rect
+      x="63"
+      y="181"
+      width="323"
+      height="273"
+      rx="33"
+      fill="#84c687"
+      filter="url(#halo)"
+      opacity=".6"
+      stroke="none"
+    />
+    <rect x="63" y="181" width="323" height="273" rx="33" fill="url(#glass)" stroke="none" />
+    <rect x="63" y="181" width="323" height="273" rx="33" fill="url(#scan)" stroke="none" />
+    <path
+      d="M110 294C154 225 227 231 270 291S350 326 375 281M112 367Q176 332 242 372T365 343"
+      stroke="#d2efa2"
+      stroke-width="3"
+      opacity=".65"
+    />
+    <path
+      d="M110 154H402M110 515H402"
+      stroke-width="8"
+      stroke-linecap="round"
+      stroke-dasharray="1 79"
+      opacity=".55"
+    />
+  </g>
+  <g stroke="#ffe6aa" stroke-opacity=".2">
+    <rect x="266" y="108" width="201" height="127" rx="6" fill="url(#shine)" />
+    <path
+      d="M286 135h148m-148 16h130m-130 21h88m-88 22h100"
+      stroke-width="5"
+      stroke="#242116"
+      opacity=".55"
+    />
+    <path d="M291 235q22 41 64 56M96 756H393V472M350 565h56v25h-56z" />
+    <rect x="152" y="277" width="380" height="142" fill="url(#shine)" opacity=".42" />
+  </g>
+</svg>

@@ -1,0 +1,30 @@
+{
+  "name": "muisto",
+  "version": "2.1.2",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "test": "node --test tests/*.test.mjs",
+    "check": "astro check",
+    "preview": "wrangler pages dev dist --compatibility-date=2026-03-01 --compatibility-flags=nodejs_compat"
+  },
+  "dependencies": {
+    "@astrojs/cloudflare": "^12.0.0",
+    "@astrojs/rss": "^4.0.0",
+    "@astrojs/sitemap": "^3.2.0",
+    "@supabase/supabase-js": "^2.80.0",
+    "astro": "^5.17.0",
+    "jose": "^6.0.0"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.4",
+    "@electric-sql/pglite": "^0.3.14",
+    "playwright": "^1.66.1",
+    "prettier": "^3.10.3",
+    "prettier-plugin-astro": "^1.1.2",
+    "typescript": "^5.9.0",
+    "wrangler": "^4.50.0"
+  }
+}

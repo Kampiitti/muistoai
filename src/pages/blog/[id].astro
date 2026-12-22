@@ -1,0 +1,27 @@
+---
+import Base from '../../layouts/Base.astro'
+import { getCollection, render } from 'astro:content'
+export async function getStaticPaths() {
+  return (await getCollection('posts', (p) => !p.data.draft)).map((post) => ({
+    params: { id: post.id },
+    props: { post },
+  }))
+}
+const { post } = Astro.props
+const { Content } = await render(post)
+---
+
+<Base title={post.data.title + ' · muisto.ai'} description={post.data.excerpt}>
+  <section class="inner">
+    <div class="wrap">
+      <a href="/blog/" class="tag">
+        BLOG / {post.data.tag.toUpperCase()}
+      </a>
+      <h1>{post.data.title}</h1>
+      <time>{post.data.pubDate.toISOString().slice(0, 10)}</time>
+      <article class="panel">
+        <Content />
+      </article>
+    </div>
+  </section>
+</Base>

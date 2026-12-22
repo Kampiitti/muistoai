@@ -1,0 +1,5 @@
+User-agent: *
+Disallow: /admin/
+Disallow: /studio/
+Disallow: /api/
+Sitemap: https://muisto.ai/sitemap-index.xml

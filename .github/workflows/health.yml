@@ -1,0 +1,25 @@
+name: Archive health
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 6 * * *"
+permissions: {}
+jobs:
+  verify:
+    if: vars.MUISTO_LIVE == 'true' || vars.MUISTO_STAGING_ORIGIN != ''
+    runs-on: ubuntu-latest
+    env:
+      STAGING: ${{ vars.MUISTO_STAGING_ORIGIN }}
+      LIVE: ${{ vars.MUISTO_LIVE }}
+    steps:
+      - name: Check archive readers
+        shell: bash
+        run: |
+          set -euo pipefail
+          check() {
+            curl --proto '=https' --fail --silent --show-error --max-time 30 "${1%/}/api/ping" | jq -e '.ok == true'
+          }
+          status=0
+          if [[ -n "$STAGING" ]]; then check "$STAGING" || status=1; fi
+          if [[ "$LIVE" == true ]]; then check https://muisto.ai || status=1; fi
+          exit "$status"

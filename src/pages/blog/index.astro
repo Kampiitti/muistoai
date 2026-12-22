@@ -1,0 +1,27 @@
+---
+import Base from '../../layouts/Base.astro'
+import { getCollection } from 'astro:content'
+const posts = (await getCollection('posts', (p) => !p.data.draft)).sort(
+  (a, b) => +b.data.pubDate - +a.data.pubDate,
+)
+---
+
+<Base title="Field notes · muisto.ai">
+  <section class="inner">
+    <div class="wrap">
+      <div class="tag">BLOG</div>
+      <h1>Field notes.</h1>
+      {posts.map((p) => (
+        <article class="panel">
+          <time>
+            {p.data.pubDate.toLocaleDateString('en-GB', { dateStyle: 'long', timeZone: 'UTC' })}
+          </time>
+          <h2>
+            <a href={'/blog/' + p.id + '/'}>{p.data.title}</a>
+          </h2>
+          <p>{p.data.excerpt}</p>
+        </article>
+      ))}
+    </div>
+  </section>
+</Base>

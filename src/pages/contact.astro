@@ -1,0 +1,45 @@
+---
+import Base from '../layouts/Base.astro'
+---
+
+<Base title="Open a channel · muisto.ai">
+  <section class="inner">
+    <div class="wrap">
+      <div class="tag">CONTACT</div>
+      <h1>Open a channel.</h1>
+      <p class="lede">
+        Send a private note or a question. To share a memory publicly,{' '}
+        <a href="/archive/new/">use the archive</a>.
+      </p>
+      <form method="post" class="panel" data-route="contact">
+        <label>
+          Name
+          <input name="name" autocomplete="name" maxlength="120" placeholder="Your name" />
+        </label>
+        <label>
+          Email
+          <input
+            name="email"
+            type="email"
+            autocomplete="email"
+            maxlength="200"
+            required
+            placeholder="you@company.com"
+          />
+        </label>
+        <label>
+          Message<textarea rows="5" name="body" maxlength="5000" required></textarea>
+        </label>
+        <input name="website" class="hp" aria-hidden="true" tabindex="-1" autocomplete="off" />
+        <button class="btn primary">SEND MESSAGE</button>
+        <output></output>
+      </form>
+      <p>
+        <a href="/privacy/">How we handle private messages</a>
+      </p>
+    </div>
+  </section>
+</Base>
+<script>
+  import '../lib/forms'
+</script>

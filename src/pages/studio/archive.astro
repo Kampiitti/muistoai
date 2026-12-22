@@ -1,0 +1,177 @@
+---
+export const prerender = false
+import Base from '../../layouts/Base.astro'
+import { editor, envOf, headers } from '../../lib/server'
+if (!(await editor(Astro.request, envOf(Astro.locals))))
+  return new Response('Editor access required.', { status: 401, headers })
+Object.entries(headers).forEach(([k, v]) => Astro.response.headers.set(k, v))
+---
+
+<Base title="Studio · muisto.ai" privatePage>
+  <section class="inner">
+    <div class="wrap">
+      <div class="tag">PRIVATE / STUDIO</div>
+      <h1>Review memories.</h1>
+      <div class="actions">
+        <a href="/cdn-cgi/access/logout" class="btn">
+          LOG OUT
+        </a>
+        <button class="btn" id="purge">
+          PURGE EXPIRED
+        </button>
+      </div>
+      <label>
+        Collection
+        <select id="tab">
+          {['pending', 'published', 'hidden', 'reports', 'inbox'].map((t) => (
+            <option>{t}</option>
+          ))}
+        </select>
+      </label>
+      <output></output>
+      <div id="rows"></div>
+      <div class="actions">
+        <button class="btn" id="prev">
+          PREVIOUS
+        </button>
+        <button class="btn" id="next">
+          NEXT
+        </button>
+      </div>
+    </div>
+  </section>
+</Base>
+<style>
+  select {
+    display: block;
+    width: 100%;
+    margin-top: 0.5rem;
+    padding: 1rem;
+    font: inherit;
+    background: #211e16;
+    color: var(--cream);
+  }
+  label {
+    margin-top: 2rem;
+  }
+</style>
+<script>
+  import { send } from '../../lib/forms'
+  const el = (id: string) => document.getElementById(id)!,
+    tab = el('tab') as HTMLSelectElement,
+    out = document.querySelector('output')!,
+    rows = el('rows')
+  let page = 1,
+    token = 0
+  async function act(action: string, m: any = {}) {
+    if (
+      ['withdraw', 'purge', 'reject', 'approve'].includes(action) &&
+      !confirm(action === 'withdraw' ? 'Erase this memory permanently?' : 'Confirm ' + action + '?')
+    )
+      return
+    try {
+      const r = await send('admin', { id: m.id, action, version: m.version })
+      await load()
+      if (action === 'purge') out.textContent = 'Purged ' + r.count + ' expired entries.'
+    } catch (err) {
+      await load()
+      out.textContent = (err as Error).message
+    }
+  }
+  async function load() {
+    const seq = ++token
+    rows.replaceChildren()
+    out.textContent = 'Loading…'
+    try {
+      const res = await fetch('/api/admin?tab=' + tab.value + '&page=' + page, { cache: 'no-store' })
+      const data = await res.json()
+      if (seq !== token) return
+      if (!data.ok) throw Error(data.error)
+      if (!data.rows.length && page > 1) {
+        page--
+        await load()
+        return
+      }
+      out.textContent = data.total + ' entries · page ' + page
+      el('prev').hidden = page === 1
+      el('next').hidden = data.total <= page * 20
+      for (const m of data.rows) {
+        const card = document.createElement('article')
+        card.className = 'panel'
+        const title = document.createElement('time')
+        title.textContent = m.email
+          ? (m.read ? 'Read' : 'Unread') + ' · ' + (m.name || 'Anonymous') + ' · ' + m.email
+          : m.state
+            ? (m.pen_name || 'Anonymous') + ' · ' + (m.remembered_year || 'Undated')
+            : m.created_at
+        const p = document.createElement('p')
+        p.className = 'memory'
+        p.textContent = m.body || m.reason
+        const controls = document.createElement('div')
+        controls.className = 'actions'
+        if (m.public_id) {
+          const a = document.createElement('a')
+          a.textContent = 'Link · ' + m.public_id
+          a.href = '/archive/m/' + m.public_id + '/'
+          a.style.overflowWrap = 'anywhere'
+          card.append(a)
+        }
+        const actions =
+          m.state === 'pending'
+            ? ['approve', 'reject', 'withdraw']
+            : m.state === 'published'
+              ? ['hide', 'withdraw']
+              : m.state === 'hidden'
+                ? ['restore', 'withdraw']
+                : m.reason
+                  ? ['resolve']
+                  : m.read
+                    ? []
+                    : ['read']
+        for (const name of actions) {
+          const b = document.createElement('button')
+          b.className = name === 'approve' ? 'btn primary' : 'btn'
+          b.textContent = name.toUpperCase()
+          b.onclick = () => act(name, m)
+          controls.append(b)
+        }
+        card.append(title)
+        const start = m.state === 'pending' ? m.submitted_at : m.email ? m.created_at : null
+        if (start) {
+          const expiration = new Date(Date.parse(start) + 90 * 86400000)
+          const deadline = document.createElement('small')
+          const urgent = expiration.getTime() - Date.now() <= 7 * 86400000
+          deadline.textContent =
+            (urgent ? '⚠ Expiring soon · ' : '') +
+            'Deletion due ' +
+            expiration.toISOString().slice(0, 10) +
+            ' UTC' +
+            (m.email ? ' · Reading does not extend retention.' : '')
+          if (urgent) {
+            deadline.style.color = '#ffd493'
+            deadline.style.fontWeight = 'bold'
+          }
+          card.append(deadline)
+        }
+        card.append(p, controls)
+        rows.append(card)
+      }
+    } catch {
+      if (seq === token) out.textContent = 'Unable to load studio. Refresh to check your sign-in.'
+    }
+  }
+  tab.onchange = () => {
+    page = 1
+    load()
+  }
+  el('prev').onclick = () => {
+    page--
+    load()
+  }
+  el('next').onclick = () => {
+    page++
+    load()
+  }
+  el('purge').onclick = () => act('purge')
+  load()
+</script>
